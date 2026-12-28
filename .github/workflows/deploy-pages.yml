@@ -28,7 +28,7 @@ jobs:
       - name: Prepare Pages artifact
         run: |
           mkdir _site
-          cp charade.html _site/index.html
+          cp charade.html _site/charade.html
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
