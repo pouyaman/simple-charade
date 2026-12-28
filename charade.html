@@ -1,0 +1,1890 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Charade Clash</title>
+
+  <style>
+    :root {
+      --background: #101426;
+      --panel: rgba(255,255,255,.09);
+      --panel-border: rgba(255,255,255,.14);
+      --text: #f8f9ff;
+      --muted: #abb3d0;
+      --pink: #ff6685;
+      --blue: #619dff;
+      --green: #39d59e;
+      --yellow: #ffd166;
+      --red: #ff637d;
+      --shadow: 0 20px 60px rgba(0,0,0,.32);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system,
+        BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 10% 10%, rgba(255,102,133,.2), transparent 30%),
+        radial-gradient(circle at 90% 20%, rgba(97,157,255,.2), transparent 30%),
+        linear-gradient(135deg, #101426, #181e3a 60%, #11152a);
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      border-radius: 14px;
+      padding: 12px 18px;
+      color: white;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform .15s ease, filter .15s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    .primary {
+      background: linear-gradient(135deg, #ff6685, #ff8b5d);
+    }
+
+    .secondary {
+      background: linear-gradient(135deg, #619dff, #856bff);
+    }
+
+    .success {
+      background: linear-gradient(135deg, #22bd8d, #49df9e);
+    }
+
+    .danger {
+      background: linear-gradient(135deg, #ed4566, #ff7385);
+    }
+
+    .ghost {
+      color: var(--text);
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+    }
+
+    .app {
+      width: min(1180px, calc(100% - 28px));
+      margin: auto;
+      padding: 28px 0 50px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 22px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo {
+      width: 56px;
+      height: 56px;
+      display: grid;
+      place-items: center;
+      border-radius: 18px;
+      font-size: 30px;
+      background: linear-gradient(135deg, var(--pink), #ffad5d);
+      box-shadow: 0 12px 30px rgba(255,102,133,.25);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(30px, 5vw, 48px);
+      line-height: 1;
+      letter-spacing: -2px;
+    }
+
+    h2,
+    h3,
+    p {
+      margin-top: 0;
+    }
+
+    h2 {
+      margin-bottom: 14px;
+    }
+
+    .tagline,
+    .muted {
+      color: var(--muted);
+    }
+
+    .status {
+      color: var(--green);
+      font-weight: 800;
+      text-align: right;
+    }
+
+    .panel {
+      margin-bottom: 18px;
+      padding: 22px;
+      border: 1px solid var(--panel-border);
+      border-radius: 24px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .grid {
+      display: grid;
+      gap: 18px;
+    }
+
+    .two {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .three {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    label {
+      display: block;
+      margin-bottom: 7px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 13px;
+      color: var(--text);
+      background: rgba(0,0,0,.2);
+      border: 1px solid var(--panel-border);
+      border-radius: 12px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(97,157,255,.15);
+    }
+
+    .actions,
+    .score-row,
+    .timer-row,
+    .turn-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .actions {
+      justify-content: flex-start;
+    }
+
+    .mt {
+      margin-top: 18px;
+    }
+
+    .mb0 {
+      margin-bottom: 0;
+    }
+
+    .center {
+      text-align: center;
+    }
+
+    .rules {
+      padding-left: 20px;
+      color: var(--muted);
+    }
+
+    .rules li {
+      margin-bottom: 8px;
+    }
+
+    .csv-box {
+      padding: 16px;
+      border: 1px dashed rgba(255,255,255,.3);
+      border-radius: 16px;
+      background: rgba(255,255,255,.04);
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .turn-banner {
+      margin-bottom: 18px;
+      padding: 17px;
+      text-align: center;
+      border: 1px solid var(--panel-border);
+      border-radius: 18px;
+      background: linear-gradient(
+        135deg,
+        rgba(255,102,133,.2),
+        rgba(97,157,255,.2)
+      );
+    }
+
+    .turn-banner strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 24px;
+    }
+
+    .score-row {
+      margin-bottom: 11px;
+      padding: 14px 16px;
+      border-radius: 17px;
+      background: rgba(0,0,0,.15);
+    }
+
+    .team-name {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .team-dot {
+      width: 13px;
+      height: 13px;
+      display: inline-block;
+      border-radius: 50%;
+    }
+
+    .dot-a {
+      background: var(--pink);
+    }
+
+    .dot-b {
+      background: var(--blue);
+    }
+
+    .score-number {
+      font-size: 28px;
+      font-weight: 950;
+    }
+
+    .choices {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .choice {
+      min-height: 130px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      background: rgba(255,255,255,.08);
+      border: 1px solid var(--panel-border);
+    }
+
+    .choice .word {
+      margin: 8px 0;
+      font-size: 18px;
+      line-height: 1.15;
+      overflow-wrap: anywhere;
+    }
+
+    .difficulty {
+      display: inline-flex;
+      width: fit-content;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 950;
+      letter-spacing: .5px;
+      text-transform: uppercase;
+    }
+
+    .easy {
+      color: #65efbb;
+      background: rgba(57,213,158,.2);
+    }
+
+    .medium {
+      color: var(--yellow);
+      background: rgba(255,209,102,.2);
+    }
+
+    .hard {
+      color: #ff91a3;
+      background: rgba(255,99,125,.2);
+    }
+
+    .word-reveal {
+      margin: 20px 0;
+      padding: 40px 20px;
+      text-align: center;
+      border: 1px solid var(--panel-border);
+      border-radius: 22px;
+      background: linear-gradient(
+        135deg,
+        rgba(97,157,255,.2),
+        rgba(255,102,133,.2)
+      );
+    }
+
+    .secret-word {
+      margin: 17px 0;
+      font-size: clamp(34px, 8vw, 72px);
+      line-height: 1;
+      font-weight: 950;
+      letter-spacing: -2px;
+      overflow-wrap: anywhere;
+    }
+
+    .timer {
+      font-size: clamp(34px, 8vw, 62px);
+      font-weight: 950;
+      letter-spacing: -2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .result-card {
+      margin-bottom: 12px;
+      padding: 17px;
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 18px;
+      background: rgba(0,0,0,.15);
+    }
+
+    .winner {
+      margin-bottom: 18px;
+      padding: 24px;
+      text-align: center;
+      border: 1px solid rgba(255,209,102,.35);
+      border-radius: 20px;
+      background: linear-gradient(
+        135deg,
+        rgba(255,209,102,.22),
+        rgba(255,102,133,.22)
+      );
+    }
+
+    .winner .crown {
+      font-size: 48px;
+    }
+
+    .winner h2 {
+      margin: 7px 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: 9px 5px;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid rgba(255,255,255,.1);
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+
+    th:last-child,
+    td:last-child {
+      text-align: right;
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 10;
+      max-width: min(390px, calc(100% - 36px));
+      padding: 14px 16px;
+      opacity: 0;
+      color: white;
+      background: #252d4d;
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      transform: translateY(25px);
+      pointer-events: none;
+      transition: .25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 800px) {
+      .choices {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .two,
+      .three {
+        grid-template-columns: 1fr;
+      }
+
+      header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .status {
+        text-align: left;
+      }
+    }
+
+    @media (max-width: 500px) {
+      .app {
+        width: min(100% - 18px, 1180px);
+        padding-top: 18px;
+      }
+
+      .panel {
+        padding: 16px;
+        border-radius: 19px;
+      }
+
+      .choices {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app">
+    <header>
+      <div class="brand">
+        <div class="logo">🎭</div>
+
+        <div>
+          <h1>Charade Clash</h1>
+          <div class="tagline">
+            Act boldly. Guess quickly. Laugh loudly.
+          </div>
+        </div>
+      </div>
+
+      <div id="saveStatus" class="status">
+        ● No saved match
+      </div>
+    </header>
+
+    <!-- SETUP -->
+    <section id="setupScreen" class="screen active">
+      <div class="panel">
+        <h2>Set up your teams</h2>
+
+        <div class="grid two">
+          <div>
+            <label for="teamAInput">Team A name</label>
+            <input
+              id="teamAInput"
+              value="The Flamingos"
+              maxlength="30"
+            >
+          </div>
+
+          <div>
+            <label for="teamBInput">Team B name</label>
+            <input
+              id="teamBInput"
+              value="The Thunderbolts"
+              maxlength="30"
+            >
+          </div>
+        </div>
+
+        <div class="grid two mt">
+          <div>
+            <h3>How to play</h3>
+
+            <ol class="rules">
+              <li>Each round offers two easy, two medium, and one hard phrase.</li>
+              <li>The guessing team chooses one phrase.</li>
+              <li>The other team sees the phrase and mimes it.</li>
+              <li>Start the timer and let the team guess.</li>
+              <li>Click Pass or Fail when the round ends.</li>
+              <li>Click Next round before displaying new words.</li>
+            </ol>
+          </div>
+
+          <div class="csv-box">
+            <h3>Custom word CSV</h3>
+
+            <p class="muted">
+              Optional CSV columns:
+              <b>easy</b>, <b>medium</b>, and <b>hard</b>.
+              Each row can contain one phrase in each category.
+            </p>
+
+            <input
+              id="csvInput"
+              type="file"
+              accept=".csv,text/csv"
+            >
+
+            <p id="csvStatus" class="muted mb0">
+              Built-in word bank active.
+            </p>
+          </div>
+        </div>
+
+        <div class="actions mt">
+          <button id="startBtn" class="primary">
+            Start Match 🎬
+          </button>
+
+          <button id="clearSaveBtn" class="ghost">
+            Clear saved match
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- WORD CHOICE -->
+    <section id="choiceScreen" class="screen">
+      <div class="grid two">
+        <div class="panel">
+          <h2>Scoreboard</h2>
+          <div id="scoreboard"></div>
+
+          <p class="muted mb0">
+            A successful guess earns one point.
+          </p>
+        </div>
+
+        <div class="panel">
+          <h2>Match controls</h2>
+
+          <div class="turn-meta">
+            <div>
+              <div class="muted">Round</div>
+              <strong id="turnNumber">1</strong>
+            </div>
+
+            <div>
+              <div class="muted">Words used</div>
+              <strong id="wordsUsed">0</strong>
+            </div>
+
+            <button id="finishBtn" class="danger">
+              Finish match
+            </button>
+          </div>
+
+          <p class="muted mt mb0">
+            Refresh protection is enabled. Your current match is saved
+            automatically in this browser.
+          </p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="turn-banner">
+          <strong id="chooserText"></strong>
+          <span id="actorText" class="muted"></span>
+        </div>
+
+        <h2 class="center">Choose a phrase</h2>
+
+        <p class="center muted">
+          Two easy, two medium, and one hard phrase are available.
+        </p>
+
+        <div id="choices" class="choices"></div>
+      </div>
+    </section>
+
+    <!-- ACTING -->
+    <section id="actingScreen" class="screen">
+      <div class="panel">
+        <div class="turn-banner">
+          <strong id="actingTitle">Act it out!</strong>
+          <span class="muted">
+            Show your team the phrase without speaking.
+          </span>
+        </div>
+
+        <div class="word-reveal">
+          <div class="muted">Your secret phrase is:</div>
+
+          <div id="secretWord" class="secret-word"></div>
+
+          <div id="secretDifficulty"></div>
+        </div>
+
+        <div class="timer-row">
+          <div>
+            <div class="muted">Time</div>
+            <div id="timer" class="timer">00:00.0</div>
+          </div>
+
+          <div class="actions">
+            <button id="successBtn" class="success">
+              ✓ Pass
+            </button>
+
+            <button id="failBtn" class="danger">
+              ✕ Fail
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROUND COMPLETE -->
+    <section id="roundCompleteScreen" class="screen">
+      <div class="panel center">
+        <div id="roundResultIcon" style="font-size: 56px">🎉</div>
+
+        <h2 id="roundResultTitle">Round complete</h2>
+
+        <p id="roundResultText" class="muted"></p>
+
+        <div id="roundResultCard" class="result-card"></div>
+
+        <div class="actions mt" style="justify-content:center">
+          <button id="nextRoundBtn" class="primary">
+            Next round →
+          </button>
+
+          <button id="roundFinishBtn" class="danger">
+            Finish match
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESULTS -->
+    <section id="resultsScreen" class="screen">
+      <div class="panel">
+        <div id="winnerBox" class="winner"></div>
+
+        <div id="summaryCards" class="grid two"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Turn-by-turn results</h2>
+
+        <div id="resultsTables"></div>
+
+        <div class="actions mt">
+          <button id="newMatchBtn" class="primary">
+            New match
+          </button>
+
+          <button id="resultsClearBtn" class="ghost">
+            Clear saved match
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    /*
+      Curated word bank.
+
+      The phrases are intentionally shorter and more natural.
+      No artificial numbered phrases are added.
+    */
+
+    const dictionary = {
+      easy: [
+        "apple",
+        "banana",
+        "birthday cake",
+        "bicycle",
+        "bird",
+        "blanket",
+        "book",
+        "bottle",
+        "bus",
+        "butterfly",
+        "cake",
+        "camera",
+        "cat",
+        "chair",
+        "cheese",
+        "chicken",
+        "cloud",
+        "coffee",
+        "cookie",
+        "crown",
+        "dog",
+        "door",
+        "duck",
+        "elephant",
+        "fire",
+        "fish",
+        "flower",
+        "football",
+        "fork",
+        "ghost",
+        "guitar",
+        "hat",
+        "ice cream",
+        "key",
+        "kite",
+        "lamp",
+        "lion",
+        "map",
+        "moon",
+        "motorcycle",
+        "mouse",
+        "orange",
+        "pencil",
+        "phone",
+        "pizza",
+        "rabbit",
+        "rainbow",
+        "robot",
+        "sandwich",
+        "shark",
+        "shoe",
+        "skateboard",
+        "sleeping bag",
+        "snowman",
+        "spoon",
+        "star",
+        "sun",
+        "sunglasses",
+        "table",
+        "teddy bear",
+        "television",
+        "toothbrush",
+        "train",
+        "tree",
+        "umbrella",
+        "watermelon",
+        "window",
+        "zebra",
+        "jumping",
+        "running",
+        "dancing",
+        "sleeping",
+        "eating",
+        "drinking",
+        "swimming",
+        "flying",
+        "crying",
+        "laughing",
+        "reading",
+        "writing",
+        "cooking",
+        "driving",
+        "singing",
+        "clapping",
+        "sneezing",
+        "whistling",
+        "brushing teeth",
+        "washing hands",
+        "opening a door",
+        "tying shoes",
+        "riding a bike",
+        "throwing a ball",
+        "catching a ball",
+        "taking a photo",
+        "making a bed",
+        "eating ice cream",
+        "walking a dog",
+        "blowing a kiss",
+        "playing guitar"
+      ],
+
+      medium: [
+        "airport",
+        "amusement park",
+        "birthday party",
+        "camping trip",
+        "coffee shop",
+        "concert",
+        "dentist",
+        "detective",
+        "firefighter",
+        "fishing trip",
+        "football coach",
+        "fortune teller",
+        "grocery store",
+        "hairdresser",
+        "haunted house",
+        "ice skater",
+        "jungle explorer",
+        "karaoke singer",
+        "lifeguard",
+        "movie theater",
+        "news reporter",
+        "office meeting",
+        "photographer",
+        "pirate ship",
+        "police officer",
+        "roller coaster",
+        "school teacher",
+        "space station",
+        "street magician",
+        "submarine",
+        "superhero",
+        "taxi driver",
+        "traffic jam",
+        "treasure map",
+        "wedding",
+        "weather forecast",
+        "zookeeper",
+        "walking a large dog",
+        "looking for lost keys",
+        "missing a train",
+        "waiting for a bus",
+        "ordering at a restaurant",
+        "taking a driving test",
+        "getting caught in the rain",
+        "trying to open a jar",
+        "carrying groceries",
+        "building a sandcastle",
+        "playing miniature golf",
+        "riding a roller coaster",
+        "getting a haircut",
+        "walking through a haunted house",
+        "trying to catch a butterfly",
+        "losing your phone",
+        "opening a surprise gift",
+        "making a sandwich",
+        "playing an invisible instrument",
+        "taking a selfie",
+        "looking for a parking space",
+        "assembling furniture",
+        "waiting for a delayed flight",
+        "wearing tiny shoes",
+        "trying to fly a kite",
+        "getting stuck in an elevator",
+        "remembering a password",
+        "washing a dirty car",
+        "staying awake in class",
+        "carrying a sleeping baby",
+        "escaping from bees",
+        "trying to read a map",
+        "pretending to be famous",
+        "winning a dance contest",
+        "playing fetch with a dog",
+        "making a complicated sandwich",
+        "opening a stubborn jar",
+        "losing a library book",
+        "packing for a holiday",
+        "missing the school bus",
+        "getting a parking ticket",
+        "walking on slippery ice",
+        "trying to fix a bicycle",
+        "shopping for shoes",
+        "feeding ducks",
+        "learning to skate",
+        "making popcorn",
+        "finding a four-leaf clover",
+        "trying to use a vending machine",
+        "looking through binoculars",
+        "taking care of a plant",
+        "waiting in a long line",
+        "playing table tennis",
+        "washing a window",
+        "carrying a large box",
+        "trying to reach a high shelf",
+        "losing your sunglasses",
+        "making a paper airplane",
+        "trying to wake someone up"
+      ],
+
+      hard: [
+        "awkward family reunion",
+        "ancient Egyptian architect",
+        "competitive hot dog eater",
+        "disappointed lottery winner",
+        "first day at a new job",
+        "intergalactic diplomat",
+        "jealous garden gnome",
+        "medieval court jester",
+        "mountain climbing champion",
+        "professional cheese sculptor",
+        "retired secret agent",
+        "undercover opera singer",
+        "time traveling historian",
+        "unprepared wedding planner",
+        "vampire dentist",
+        "world record attempt",
+        "alien learning manners",
+        "substitute teacher",
+        "dramatic courtroom confession",
+        "invisible roommate",
+        "explaining a smartphone to a pirate",
+        "not recognizing your reflection",
+        "escaping dinner on roller skates",
+        "arguing with a vending machine",
+        "finding rubber ducks in your suitcase",
+        "using a fake accent",
+        "being interviewed by aliens",
+        "replacing a painting with a sandwich",
+        "teaching a goldfish chess",
+        "making an entrance in the wrong room",
+        "hiding during a speech",
+        "giving a speech in the dark",
+        "whispering at a loud concert",
+        "getting lost in your neighborhood",
+        "pretending to understand a language",
+        "staying calm during a fire drill",
+        "joining the wrong wedding",
+        "hiding a horse in an elevator",
+        "being chased by a turtle",
+        "impressing a room of judges",
+        "your pet becoming famous",
+        "returning an invisible package",
+        "forgetting why you entered a room",
+        "keeping a straight face",
+        "being late to your own party",
+        "explaining a magic trick",
+        "losing an argument with a child",
+        "avoiding cracks in the pavement",
+        "pretending to be a statue",
+        "carrying too many balloons",
+        "meeting your future self",
+        "hiding a birthday present",
+        "escaping a sleeping bag",
+        "teaching a robot to dance",
+        "accidentally becoming a tour guide",
+        "escaping a revolving door",
+        "performing for your teacher",
+        "convincing a dog you are brave",
+        "your microphone is still on",
+        "trying to impress a royal family",
+        "forgetting your wedding vows",
+        "being followed by a marching band",
+        "trying to catch a runaway hat",
+        "winning a debate by accident",
+        "pretending to be a famous chef",
+        "getting locked in a photo booth",
+        "trying to calm an angry goose",
+        "being mistaken for a celebrity",
+        "trying to return the wrong child",
+        "discovering your map is upside down",
+        "wearing formal clothes to the beach",
+        "being trapped in a revolving restaurant",
+        "trying to make friends with a scarecrow",
+        "losing a race to a snail",
+        "trying to perform surgery on a teddy bear",
+        "being surprised by your own surprise party",
+        "trying to hide during hide and seek",
+        "being the only person without an umbrella",
+        "trying to order food without speaking",
+        "accidentally becoming a wedding singer",
+        "trying to escape a very polite burglar",
+        "forgetting your own name on stage",
+        "trying to teach a chicken to dance",
+        "being the last person on a delayed flight",
+        "trying to fit a sofa through a doorway",
+        "discovering your shoes are on the wrong feet",
+        "trying to sneak past a sleeping dog",
+        "losing an argument with a parrot",
+        "pretending to be invisible",
+        "trying to carry a cake in the rain",
+        "being followed by a suspicious pigeon",
+        "trying to act normal at a costume party",
+        "getting stuck in a child's swing",
+        "trying to escape a giant bubble",
+        "being interviewed for a job you did not apply for"
+      ]
+    };
+
+    const STORAGE_KEY = "charade-clash-match-v2";
+
+    let customWords = {
+      easy: [],
+      medium: [],
+      hard: []
+    };
+
+    let state = null;
+    let currentChoices = [];
+    let currentTurnStarted = 0;
+    let timerInterval = null;
+    let toastTimer = null;
+
+    const $ = id => document.getElementById(id);
+
+    function clean(value) {
+      return String(value || "")
+        .trim()
+        .replace(/\s+/g, " ");
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function showToast(message) {
+      $("toast").textContent = message;
+      $("toast").classList.add("show");
+
+      clearTimeout(toastTimer);
+
+      toastTimer = setTimeout(() => {
+        $("toast").classList.remove("show");
+      }, 3000);
+    }
+
+    function saveState() {
+      if (!state) return;
+
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          state,
+          customWords
+        })
+      );
+
+      $("saveStatus").textContent = "● Game safe";
+    }
+
+    function clearSavedState() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = null;
+      clearInterval(timerInterval);
+      $("saveStatus").textContent = "● No saved match";
+      showToast("Saved match cleared.");
+      render();
+    }
+
+    function restoreState() {
+      try {
+        const saved = JSON.parse(
+          localStorage.getItem(STORAGE_KEY)
+        );
+
+        if (!saved || !saved.state) {
+          return false;
+        }
+
+        state = saved.state;
+        customWords = saved.customWords || {
+          easy: [],
+          medium: [],
+          hard: []
+        };
+
+        /*
+          If the browser was refreshed while someone was acting,
+          hide the phrase again. The word remains reserved and cannot
+          be selected again in this match.
+        */
+        if (state.screen === "acting") {
+          state.current = null;
+          state.screen = "choice";
+        }
+
+        render();
+        showToast("Your saved match was restored.");
+        return true;
+      } catch {
+        localStorage.removeItem(STORAGE_KEY);
+        return false;
+      }
+    }
+
+    function allWords(level) {
+      return [
+        ...dictionary[level],
+        ...customWords[level]
+      ].filter(Boolean);
+    }
+
+    function randomItem(array) {
+      return array[
+        Math.floor(Math.random() * array.length)
+      ];
+    }
+
+    function formatTime(milliseconds) {
+      const tenths = Math.floor(milliseconds / 100) % 10;
+      const seconds = Math.floor(milliseconds / 1000) % 60;
+      const minutes = Math.floor(milliseconds / 60000);
+
+      return `${String(minutes).padStart(2, "0")}:` +
+        `${String(seconds).padStart(2, "0")}.` +
+        `${tenths}`;
+    }
+
+    function formatSeconds(milliseconds) {
+      return `${(milliseconds / 1000).toFixed(1)}s`;
+    }
+
+    function teamName(team) {
+      return team === "A" ? state.teamA : state.teamB;
+    }
+
+    function activeGuessingTeam() {
+      return state.turn % 2 === 1 ? "A" : "B";
+    }
+
+    function usedWords() {
+      return new Set(state.usedWords || []);
+    }
+
+    function makeChoices() {
+      const used = usedWords();
+
+      function pick(level) {
+        const available = allWords(level).filter(
+          word => !used.has(word)
+        );
+
+        if (!available.length) {
+          return "No phrases left";
+        }
+
+        return randomItem(available);
+      }
+
+      const choices = [
+        { word: pick("easy"), level: "easy" },
+        { word: pick("easy"), level: "easy" },
+        { word: pick("medium"), level: "medium" },
+        { word: pick("medium"), level: "medium" },
+        { word: pick("hard"), level: "hard" }
+      ];
+
+      return choices.sort(() => Math.random() - 0.5);
+    }
+
+    function render() {
+      [
+        "setupScreen",
+        "choiceScreen",
+        "actingScreen",
+        "roundCompleteScreen",
+        "resultsScreen"
+      ].forEach(id => {
+        $(id).classList.remove("active");
+      });
+
+      if (!state) {
+        $("setupScreen").classList.add("active");
+        return;
+      }
+
+      if (state.screen === "choice") {
+        $("choiceScreen").classList.add("active");
+        renderChoiceScreen();
+        return;
+      }
+
+      if (state.screen === "acting") {
+        $("actingScreen").classList.add("active");
+        renderActingScreen();
+        return;
+      }
+
+      if (state.screen === "roundComplete") {
+        $("roundCompleteScreen").classList.add("active");
+        renderRoundComplete();
+        return;
+      }
+
+      if (state.screen === "results") {
+        $("resultsScreen").classList.add("active");
+        renderResults();
+      }
+    }
+
+    function renderScoreboard() {
+      const stats = {
+        A: { success: 0, fail: 0 },
+        B: { success: 0, fail: 0 }
+      };
+
+      state.turns.forEach(turn => {
+        stats[turn.guessingTeam][turn.result]++;
+      });
+
+      $("scoreboard").innerHTML = ["A", "B"].map(team => `
+        <div class="score-row">
+          <div class="team-name">
+            <span class="team-dot dot-${team.toLowerCase()}"></span>
+            ${escapeHtml(teamName(team))}
+          </div>
+
+          <div class="muted">
+            ✓ ${stats[team].success}
+            &nbsp;&nbsp;
+            ✕ ${stats[team].fail}
+          </div>
+
+          <div class="score-number">
+            ${stats[team].success}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderChoiceScreen() {
+      renderScoreboard();
+
+      const guessingTeam = activeGuessingTeam();
+      const actingTeam = guessingTeam === "A" ? "B" : "A";
+
+      $("turnNumber").textContent = state.turn;
+      $("wordsUsed").textContent = state.usedWords.length;
+
+      $("chooserText").textContent =
+        `${teamName(guessingTeam)} chooses`;
+
+      $("actorText").textContent =
+        `${teamName(actingTeam)}'s representative will act`;
+
+      currentChoices = makeChoices();
+
+      $("choices").innerHTML = currentChoices.map(
+        (choice, index) => `
+          <button class="choice" data-index="${index}">
+            <span class="difficulty ${choice.level}">
+              ${choice.level}
+            </span>
+
+            <span class="word">
+              ${escapeHtml(choice.word)}
+            </span>
+
+            <span class="muted">
+              Tap to reveal →
+            </span>
+          </button>
+        `
+      ).join("");
+
+      document.querySelectorAll(".choice").forEach(button => {
+        button.addEventListener("click", () => {
+          revealWord(Number(button.dataset.index));
+        });
+      });
+    }
+
+    function revealWord(index) {
+      const choice = currentChoices[index];
+
+      if (!choice || choice.word === "No phrases left") {
+        showToast("There are no unused phrases left in this category.");
+        return;
+      }
+
+      const guessingTeam = activeGuessingTeam();
+      const actingTeam = guessingTeam === "A" ? "B" : "A";
+
+      state.current = {
+        word: choice.word,
+        level: choice.level,
+        guessingTeam,
+        actingTeam
+      };
+
+      /*
+        Reserve the phrase immediately so it cannot be reused,
+        even if the page is refreshed before the round ends.
+      */
+      state.usedWords.push(choice.word);
+      state.screen = "acting";
+
+      saveState();
+      render();
+    }
+
+    function renderActingScreen() {
+      clearInterval(timerInterval);
+
+      const current = state.current;
+
+      if (!current) {
+        state.screen = "choice";
+        render();
+        return;
+      }
+
+      $("actingTitle").textContent =
+        `${teamName(current.actingTeam)} — act it out!`;
+
+      $("secretWord").textContent = current.word;
+
+      $("secretDifficulty").innerHTML = `
+        <span class="difficulty ${current.level}">
+          ${current.level}
+        </span>
+      `;
+
+      currentTurnStarted = Date.now();
+      $("timer").textContent = "00:00.0";
+
+      timerInterval = setInterval(() => {
+        $("timer").textContent = formatTime(
+          Date.now() - currentTurnStarted
+        );
+      }, 100);
+    }
+
+    function completeTurn(result) {
+      if (!state.current) {
+        return;
+      }
+
+      clearInterval(timerInterval);
+
+      const elapsed = Math.max(
+        100,
+        Date.now() - currentTurnStarted
+      );
+
+      state.lastTurn = {
+        ...state.current,
+        result,
+        time: elapsed
+      };
+
+      state.turns.push(state.lastTurn);
+      state.current = null;
+      state.screen = "roundComplete";
+
+      saveState();
+      render();
+
+      showToast(
+        result === "success"
+          ? "Pass recorded! 🎉"
+          : "Fail recorded."
+      );
+    }
+
+    function renderRoundComplete() {
+      const turn = state.lastTurn;
+
+      if (!turn) {
+        state.screen = "choice";
+        render();
+        return;
+      }
+
+      const successful = turn.result === "success";
+      const guessingTeam = teamName(turn.guessingTeam);
+      const actingTeam = teamName(turn.actingTeam);
+
+      $("roundResultIcon").textContent = successful ? "🎉" : "😅";
+
+      $("roundResultTitle").textContent = successful
+        ? "Nice work!"
+        : "That one got away!";
+
+      $("roundResultText").textContent =
+        `${guessingTeam} ` +
+        `${successful ? "guessed the phrase." : "did not guess the phrase."}`;
+
+      $("roundResultCard").innerHTML = `
+        <p class="mb0">
+          <b>${escapeHtml(actingTeam)}</b> acted out a
+          <span class="difficulty ${turn.level}">
+            ${turn.level}
+          </span>
+          phrase.
+        </p>
+
+        <p class="muted mb0">
+          Round time:
+          <b>${formatSeconds(turn.time)}</b>
+        </p>
+      `;
+    }
+
+    function statsFor(team) {
+      const turns = state.turns.filter(
+        turn => turn.guessingTeam === team
+      );
+
+      const success = turns.filter(
+        turn => turn.result === "success"
+      ).length;
+
+      const fail = turns.filter(
+        turn => turn.result === "fail"
+      ).length;
+
+      const totalTime = turns.reduce(
+        (sum, turn) => sum + turn.time,
+        0
+      );
+
+      return {
+        turns,
+        success,
+        fail,
+        totalTime
+      };
+    }
+
+    function renderResults() {
+      clearInterval(timerInterval);
+
+      const statsA = statsFor("A");
+      const statsB = statsFor("B");
+
+      const fastestTotal = Math.min(
+        statsA.totalTime || Number.MAX_SAFE_INTEGER,
+        statsB.totalTime || Number.MAX_SAFE_INTEGER
+      );
+
+      function speedPoints(team) {
+        const stats = team === "A" ? statsA : statsB;
+
+        if (!stats.turns.length) {
+          return 0;
+        }
+
+        return Math.round(
+          (fastestTotal / Math.max(stats.totalTime, 1)) * 100
+        );
+      }
+
+      const speedA = speedPoints("A");
+      const speedB = speedPoints("B");
+
+      const finalA = statsA.success * 100 + speedA;
+      const finalB = statsB.success * 100 + speedB;
+
+      let winnerText = "It's a draw!";
+
+      if (finalA > finalB) {
+        winnerText =
+          `${escapeHtml(state.teamA)} wins the overall match!`;
+      }
+
+      if (finalB > finalA) {
+        winnerText =
+          `${escapeHtml(state.teamB)} wins the overall match!`;
+      }
+
+      const fastestTeam =
+        statsA.totalTime === statsB.totalTime
+          ? "Tie"
+          : statsA.totalTime < statsB.totalTime
+            ? state.teamA
+            : state.teamB;
+
+      const mostCorrect =
+        statsA.success === statsB.success
+          ? "Tie"
+          : statsA.success > statsB.success
+            ? state.teamA
+            : state.teamB;
+
+      $("winnerBox").innerHTML = `
+        <div class="crown">🏆</div>
+
+        <h2>${winnerText}</h2>
+
+        <p class="muted mb0">
+          Overall score = correct answers plus speed points.
+        </p>
+      `;
+
+      $("summaryCards").innerHTML = `
+        <div class="result-card">
+          <h3>
+            <span class="team-dot dot-a"></span>
+            ${escapeHtml(state.teamA)}
+          </h3>
+
+          <p class="mb0">
+            <b>${statsA.success}</b> correct ·
+            <b>${statsA.fail}</b> failed ·
+            <b>${formatSeconds(statsA.totalTime)}</b> total
+          </p>
+
+          <p class="muted mb0">
+            Speed points: ${speedA} ·
+            Final score: <b>${finalA}</b>
+          </p>
+        </div>
+
+        <div class="result-card">
+          <h3>
+            <span class="team-dot dot-b"></span>
+            ${escapeHtml(state.teamB)}
+          </h3>
+
+          <p class="mb0">
+            <b>${statsB.success}</b> correct ·
+            <b>${statsB.fail}</b> failed ·
+            <b>${formatSeconds(statsB.totalTime)}</b> total
+          </p>
+
+          <p class="muted mb0">
+            Speed points: ${speedB} ·
+            Final score: <b>${finalB}</b>
+          </p>
+        </div>
+
+        <div class="result-card">
+          <h3>⚡ Fastest team</h3>
+          <p class="mb0">${escapeHtml(fastestTeam)}</p>
+        </div>
+
+        <div class="result-card">
+          <h3>🎯 Most correct</h3>
+          <p class="mb0">${escapeHtml(mostCorrect)}</p>
+        </div>
+      `;
+
+      $("resultsTables").innerHTML =
+        renderTeamTable("A") +
+        renderTeamTable("B");
+    }
+
+    function renderTeamTable(team) {
+      const stats = statsFor(team);
+
+      if (!stats.turns.length) {
+        return `
+          <div class="result-card">
+            <h3>${escapeHtml(teamName(team))}</h3>
+            <p class="muted mb0">No rounds played.</p>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="result-card">
+          <h3>${escapeHtml(teamName(team))}</h3>
+
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Phrase</th>
+                <th>Level</th>
+                <th>Result</th>
+                <th>Time</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              ${stats.turns.map((turn, index) => `
+                <tr>
+                  <td>${index + 1}</td>
+                  <td>${escapeHtml(turn.word)}</td>
+                  <td>
+                    <span class="difficulty ${turn.level}">
+                      ${turn.level}
+                    </span>
+                  </td>
+                  <td>
+                    ${turn.result === "success"
+                      ? "✓ Pass"
+                      : "✕ Fail"}
+                  </td>
+                  <td>${formatSeconds(turn.time)}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function startMatch() {
+      const teamA =
+        clean($("teamAInput").value) || "Team A";
+
+      const teamB =
+        clean($("teamBInput").value) || "Team B";
+
+      state = {
+        teamA,
+        teamB,
+        turn: 1,
+        turns: [],
+        usedWords: [],
+        current: null,
+        lastTurn: null,
+        screen: "choice"
+      };
+
+      saveState();
+      render();
+
+      showToast("Match started. Let the mime begin!");
+    }
+
+    function finishMatch() {
+      if (!state || state.screen === "results") {
+        return;
+      }
+
+      const confirmed = confirm(
+        "Finish this match now?\n\n" +
+        "You will see each team's phrases, times, scores, " +
+        "fastest team, and overall winner."
+      );
+
+      if (!confirmed) {
+        return;
+      }
+
+      clearInterval(timerInterval);
+
+      state.current = null;
+      state.screen = "results";
+
+      saveState();
+      render();
+    }
+
+    function splitCsvLine(line) {
+      const cells = [];
+      let current = "";
+      let quoted = false;
+
+      for (let i = 0; i < line.length; i++) {
+        const char = line[i];
+        const next = line[i + 1];
+
+        if (char === '"' && quoted && next === '"') {
+          current += '"';
+          i++;
+        } else if (char === '"') {
+          quoted = !quoted;
+        } else if (char === "," && !quoted) {
+          cells.push(current);
+          current = "";
+        } else {
+          current += char;
+        }
+      }
+
+      cells.push(current);
+      return cells;
+    }
+
+    function parseCsv(text) {
+      const lines = text
+        .split(/\r?\n/)
+        .map(line => line.trim())
+        .filter(Boolean);
+
+      if (!lines.length) {
+        return {
+          easy: [],
+          medium: [],
+          hard: []
+        };
+      }
+
+      const firstRow = splitCsvLine(lines[0])
+        .map(value => clean(value).toLowerCase());
+
+      const hasHeader = firstRow.some(value =>
+        ["easy", "medium", "hard"].includes(value)
+      );
+
+      const indexes = hasHeader
+        ? {
+            easy: Math.max(0, firstRow.indexOf("easy")),
+            medium: Math.max(0, firstRow.indexOf("medium")),
+            hard: Math.max(0, firstRow.indexOf("hard"))
+          }
+        : {
+            easy: 0,
+            medium: 1,
+            hard: 2
+          };
+
+      const startRow = hasHeader ? 1 : 0;
+
+      const result = {
+        easy: [],
+        medium: [],
+        hard: []
+      };
+
+      for (let i = startRow; i < lines.length; i++) {
+        const cells = splitCsvLine(lines[i]);
+
+        ["easy", "medium", "hard"].forEach(level => {
+          const phrase = clean(cells[indexes[level]] || "");
+
+          if (
+            phrase &&
+            !result[level].includes(phrase)
+          ) {
+            result[level].push(phrase);
+          }
+        });
+      }
+
+      return result;
+    }
+
+    $("startBtn").addEventListener("click", startMatch);
+
+    $("finishBtn").addEventListener("click", finishMatch);
+
+    $("successBtn").addEventListener("click", () => {
+      completeTurn("success");
+    });
+
+    $("failBtn").addEventListener("click", () => {
+      completeTurn("fail");
+    });
+
+    $("nextRoundBtn").addEventListener("click", () => {
+      state.turn++;
+      state.lastTurn = null;
+      state.screen = "choice";
+
+      saveState();
+      render();
+    });
+
+    $("roundFinishBtn").addEventListener("click", finishMatch);
+
+    $("newMatchBtn").addEventListener("click", () => {
+      const confirmed = confirm(
+        "Start a new match? The current match will be cleared."
+      );
+
+      if (!confirmed) {
+        return;
+      }
+
+      state = null;
+      localStorage.removeItem(STORAGE_KEY);
+      render();
+    });
+
+    $("clearSaveBtn").addEventListener("click", () => {
+      const confirmed = confirm(
+        "Clear the saved match from this browser?"
+      );
+
+      if (confirmed) {
+        clearSavedState();
+      }
+    });
+
+    $("resultsClearBtn").addEventListener("click", () => {
+      const confirmed = confirm(
+        "Clear the saved match from this browser?"
+      );
+
+      if (confirmed) {
+        clearSavedState();
+      }
+    });
+
+    $("csvInput").addEventListener("change", event => {
+      const file = event.target.files[0];
+
+      if (!file) {
+        return;
+      }
+
+      const reader = new FileReader();
+
+      reader.onload = () => {
+        customWords = parseCsv(reader.result);
+
+        const total =
+          customWords.easy.length +
+          customWords.medium.length +
+          customWords.hard.length;
+
+        $("csvStatus").textContent =
+          `${total} custom phrases loaded: ` +
+          `${customWords.easy.length} easy, ` +
+          `${customWords.medium.length} medium, ` +
+          `${customWords.hard.length} hard.`;
+
+        saveState();
+        showToast("Custom phrase bank loaded.");
+      };
+
+      reader.readAsText(file);
+    });
+
+    /*
+      Refresh protection:
+      - Saves the match automatically.
+      - Shows the browser's leave/refresh warning while a match is active.
+      - Restores the match after refreshing.
+    */
+    window.addEventListener("beforeunload", event => {
+      if (state && state.screen !== "results") {
+        saveState();
+        event.preventDefault();
+        event.returnValue =
+          "Your Charade Clash match is still in progress.";
+      }
+    });
+
+    /*
+      Keyboard shortcuts while acting:
+      S = Pass
+      F = Fail
+    */
+    window.addEventListener("keydown", event => {
+      if (!state || state.screen !== "acting") {
+        return;
+      }
+
+      if (event.key.toLowerCase() === "s") {
+        completeTurn("success");
+      }
+
+      if (event.key.toLowerCase() === "f") {
+        completeTurn("fail");
+      }
+    });
+
+    restoreState();
+  </script>
+</body>
+</html>
